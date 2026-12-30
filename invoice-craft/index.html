@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InvoiceCraft — Free Freelancer Invoice & Proposal PDF Generator</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #4f46e5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    header {
+      background: #0f172a; color: #fff; padding: 14px 28px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .brand { font-weight: 800; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; }
+    .brand span { color: #38bdf8; }
+    .pro-pill {
+      background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+      font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+    }
+    .header-actions { display: flex; gap: 10px; align-items: center; }
+    button {
+      cursor: pointer; border: none; border-radius: 8px; font-weight: 600; font-size: 0.9rem;
+      padding: 9px 16px; transition: 0.15s;
+    }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-pro { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid #334155; color: #e2e8f0; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-danger { background: #fee2e2; color: #dc2626; }
+    .layout {
+      max-width: 1380px; margin: 24px auto; padding: 0 20px;
+      display: grid; grid-template-columns: 440px 1fr; gap: 24px; align-items: start;
+    }
+    @media (max-width: 980px) { .layout { grid-template-columns: 1fr; } }
+    .editor {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+    }
+    .editor h3 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin: 18px 0 10px; }
+    .editor h3:first-child { margin-top: 0; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 0.88rem; font-family: inherit; background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: 2px solid rgba(79,70,229,0.25); border-color: var(--accent); }
+    .item-row {
+      display: grid; grid-template-columns: 1fr 64px 86px 32px; gap: 6px; margin-bottom: 8px; align-items: center;
+    }
+    .preview-wrap {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px;
+      padding: 48px; box-shadow: 0 10px 30px rgba(15,23,42,0.07); min-height: 760px;
+      position: relative;
+    }
+    .inv-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 3px solid var(--accent); padding-bottom: 24px; margin-bottom: 28px; }
+    .inv-title { font-size: 2rem; font-weight: 800; color: var(--accent); letter-spacing: -0.5px; }
+    .inv-meta { text-align: right; font-size: 0.9rem; color: var(--muted); }
+    .inv-meta strong { color: var(--text); }
+    .parties { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px; font-size: 0.92rem; }
+    .party-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    th { text-align: left; font-size: 0.78rem; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid var(--border); padding: 10px 8px; }
+    th.num, td.num { text-align: right; }
+    td { padding: 12px 8px; border-bottom: 1px solid #f1f5f9; font-size: 0.93rem; }
+    .totals { width: 280px; margin-left: auto; font-size: 0.93rem; }
+    .totals-row { display: flex; justify-content: space-between; padding: 6px 0; color: var(--muted); }
+    .totals-row.grand {
+      border-top: 2px solid var(--accent); margin-top: 8px; padding-top: 12px;
+      font-size: 1.2rem; font-weight: 800; color: var(--text);
+    }
+    .notes-box { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); white-space: pre-line; }
+    .watermark {
+      margin-top: 36px; text-align: center; font-size: 0.76rem; color: #94a3b8;
+    }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65);
+      align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 440px; width: 100%; padding: 28px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.25);
+    }
+    .modal h2 { font-size: 1.3rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+    .modal ul { margin: 0 0 18px 18px; color: var(--text); font-size: 0.9rem; line-height: 1.8; }
+    @media print {
+      header, .editor, .modal-bg { display: none !important; }
+      body { background: #fff; }
+      .layout { display: block; margin: 0; padding: 0; max-width: 100%; }
+      .preview-wrap { border: none; box-shadow: none; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Invoice<span>Craft</span> <span class="pro-pill" id="planBadge">FREE</span></div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="resetDemo()">Reset Sample</button>
+      <button class="btn-pro" id="upgradeBtn" onclick="openModal()">Unlock Pro ($12 Once)</button>
+      <button class="btn-primary" onclick="window.print()">Download / Print PDF</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="editor">
+      <h3>Invoice Settings</h3>
+      <div class="row">
+        <div><label>Invoice #</label><input id="invNum" value="INV-2026-001" oninput="render()" /></div>
+        <div><label>Currency</label>
+          <select id="currency" onchange="render()">
+            <option value="$">USD ($)</option>
+            <option value="€">EUR (€)</option>
+            <option value="£">GBP (£)</option>
+            <option value="C$">CAD (C$)</option>
+            <option value="A$">AUD (A$)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div><label>Issue Date</label><input type="date" id="issueDate" oninput="render()" /></div>
+        <div><label>Due Date</label><input type="date" id="dueDate" oninput="render()" /></div>
+      </div>
+      <div class="row">
+        <div><label>Brand Color (Pro)</label><input type="color" id="brandColor" value="#4f46e5" oninput="applyColor()" /></div>
+        <div><label>Tax % / Discount %</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" id="taxRate" value="0" min="0" max="50" placeholder="Tax %" oninput="render()" />
+            <input type="number" id="discountRate" value="0" min="0" max="100" placeholder="Disc %" oninput="render()" />
+          </div>
+        </div>
+      </div>
+
+      <h3>From (Your Business)</h3>
+      <div style="margin-bottom:8px;"><input id="fromName" value="Alex Rivera — Freelance Studio" placeholder="Your Name / Company" oninput="render()" /></div>
+      <div><textarea id="fromInfo" rows="2" placeholder="Email, Address, Website" oninput="render()">alex@riverastudio.co
+Austin, TX · United States</textarea></div>
+
+      <h3>Bill To (Client)</h3>
+      <div style="margin-bottom:8px;"><input id="toName" value="Acme SaaS Inc." placeholder="Client Name / Company" oninput="render()" /></div>
+      <div><textarea id="toInfo" rows="2" placeholder="Client Email / Address" oninput="render()">billing@acmesaas.com
+San Francisco, CA</textarea></div>
+
+      <h3>Line Items</h3>
+      <div id="itemsContainer"></div>
+      <button class="btn-outline" style="width:100%;color:var(--accent);border-color:var(--accent);margin-top:4px;" onclick="addItem()">+ Add Line Item</button>
+
+      <h3>Payment Terms / Notes</h3>
+      <textarea id="notes" rows="3" oninput="render()">Payment due within 14 days via Wise, Payoneer, or Bank Transfer.
+Thank you for your business!</textarea>
+    </section>
+
+    <section class="preview-wrap" id="invoicePreview">
+      <div class="inv-head">
+        <div>
+          <div class="inv-title">INVOICE</div>
+          <div style="color:var(--muted);font-size:0.9rem;margin-top:4px;" id="pFromTop"></div>
+        </div>
+        <div class="inv-meta">
+          <div>Invoice #: <strong id="pNum"></strong></div>
+          <div>Issued: <strong id="pIssue"></strong></div>
+          <div>Due: <strong id="pDue"></strong></div>
+        </div>
+      </div>
+
+      <div class="parties">
+        <div>
+          <div class="party-label">From</div>
+          <strong id="pFromName"></strong>
+          <div style="color:var(--muted);white-space:pre-line;margin-top:4px;" id="pFromInfo"></div>
+        </div>
+        <div>
+          <div class="party-label">Bill To</div>
+          <strong id="pToName"></strong>
+          <div style="color:var(--muted);white-space:pre-line;margin-top:4px;" id="pToInfo"></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Description</th>
+            <th class="num">Qty</th>
+            <th class="num">Rate</th>
+            <th class="num">Amount</th>
+          </tr>
+        </thead>
+        <tbody id="pItems"></tbody>
+      </table>
+
+      <div class="totals">
+        <div class="totals-row"><span>Subtotal</span><span id="pSub"></span></div>
+        <div class="totals-row" id="pDiscRow"><span>Discount</span><span id="pDisc"></span></div>
+        <div class="totals-row" id="pTaxRow"><span>Tax</span><span id="pTax"></span></div>
+        <div class="totals-row grand"><span>Total Due</span><span id="pTotal"></span></div>
+      </div>
+
+      <div class="notes-box" id="pNotes"></div>
+      <div class="watermark" id="watermark">Created with InvoiceCraft · Upgrade to Pro ($12 one-time) to remove this watermark</div>
+    </section>
+  </main>
+
+  <div class="modal-bg" id="proModal">
+    <div class="modal">
+      <h2>Upgrade to InvoiceCraft Pro</h2>
+      <p>Pay once ($12 USD), own forever. No monthly subscription.</p>
+      <ul>
+        <li>Remove "Created with InvoiceCraft" PDF watermark</li>
+        <li>Custom brand accent colors & client presets</li>
+        <li>Unlimited local invoice history & templates</li>
+      </ul>
+      <div style="margin-bottom:12px;">
+        <a href="https://gumroad.com" target="_blank" style="display:block;text-align:center;background:#0f172a;color:#fff;padding:11px;border-radius:8px;text-decoration:none;font-weight:700;">Get License Key on Gumroad ($12)</a>
+      </div>
+      <label>Already have a license key? (Test key: <code>PRO-2026-DEMO</code>)</label>
+      <div style="display:flex;gap:8px;margin-top:6px;">
+        <input id="licenseInput" placeholder="Enter license key..." />
+        <button class="btn-primary" onclick="activatePro()">Activate</button>
+      </div>
+      <div id="licenseMsg" style="font-size:0.82rem;margin-top:8px;color:#dc2626;"></div>
+      <button style="margin-top:14px;width:100%;background:#f1f5f9;color:#334155;" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+
+  <script>
+    let items = [
+      { desc: "Landing Page UI Design & Development", qty: 1, rate: 650 },
+      { desc: "Python Data Pipeline & Automated Reporting", qty: 4, rate: 75 }
+    ];
+    let isPro = localStorage.getItem("invoicecraft_pro") === "true";
+
+    const today = new Date().toISOString().split("T")[0];
+    const due = new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0];
+    document.getElementById("issueDate").value = today;
+    document.getElementById("dueDate").value = due;
+
+    function fmt(n, cur) {
+      return cur + Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function renderItemsEditor() {
+      const box = document.getElementById("itemsContainer");
+      box.innerHTML = items.map((it, idx) => `
+        <div class="item-row">
+          <input value="${it.desc.replace(/"/g, '&quot;')}" placeholder="Service description" oninput="items[${idx}].desc=this.value;renderPreview()" />
+          <input type="number" value="${it.qty}" min="1" oninput="items[${idx}].qty=parseFloat(this.value)||0;renderPreview()" />
+          <input type="number" value="${it.rate}" min="0" step="0.01" oninput="items[${idx}].rate=parseFloat(this.value)||0;renderPreview()" />
+          <button class="btn-sm btn-danger" onclick="removeItem(${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function addItem() {
+      items.push({ desc: "Consulting / Custom Work", qty: 1, rate: 100 });
+      renderItemsEditor(); renderPreview();
+    }
+    function removeItem(i) {
+      if (items.length <= 1) return;
+      items.splice(i, 1); renderItemsEditor(); renderPreview();
+    }
+
+    function renderPreview() {
+      const cur = document.getElementById("currency").value;
+      document.getElementById("pNum").textContent = document.getElementById("invNum").value;
+      document.getElementById("pIssue").textContent = document.getElementById("issueDate").value;
+      document.getElementById("pDue").textContent = document.getElementById("dueDate").value;
+      document.getElementById("pFromName").textContent = document.getElementById("fromName").value;
+      document.getElementById("pFromTop").textContent = document.getElementById("fromName").value;
+      document.getElementById("pFromInfo").textContent = document.getElementById("fromInfo").value;
+      document.getElementById("pToName").textContent = document.getElementById("toName").value;
+      document.getElementById("pToInfo").textContent = document.getElementById("toInfo").value;
+      document.getElementById("pNotes").textContent = document.getElementById("notes").value;
+
+      let sub = 0;
+      document.getElementById("pItems").innerHTML = items.map(it => {
+        const amt = (it.qty || 0) * (it.rate || 0);
+        sub += amt;
+        return `<tr><td>${it.desc || "-"}</td><td class="num">${it.qty}</td><td class="num">${fmt(it.rate, cur)}</td><td class="num"><strong>${fmt(amt, cur)}</strong></td></tr>`;
+      }).join("");
+
+      const discRate = parseFloat(document.getElementById("discountRate").value) || 0;
+      const taxRate = parseFloat(document.getElementById("taxRate").value) || 0;
+      const disc = sub * (discRate / 100);
+      const taxable = sub - disc;
+      const tax = taxable * (taxRate / 100);
+      const total = taxable + tax;
+
+      document.getElementById("pSub").textContent = fmt(sub, cur);
+      document.getElementById("pDiscRow").style.display = discRate > 0 ? "flex" : "none";
+      document.getElementById("pDisc").textContent = "-" + fmt(disc, cur);
+      document.getElementById("pTaxRow").style.display = taxRate > 0 ? "flex" : "none";
+      document.getElementById("pTax").textContent = fmt(tax, cur);
+      document.getElementById("pTotal").textContent = fmt(total, cur);
+
+      document.getElementById("watermark").style.display = isPro ? "none" : "block";
+      document.getElementById("planBadge").textContent = isPro ? "PRO UNLOCKED" : "FREE";
+      document.getElementById("upgradeBtn").style.display = isPro ? "none" : "inline-block";
+    }
+
+    function applyColor() {
+      if (!isPro) { openModal(); return; }
+      document.documentElement.style.setProperty("--accent", document.getElementById("brandColor").value);
+    }
+
+    function render() { renderPreview(); }
+    function openModal() { document.getElementById("proModal").classList.add("open"); }
+    function closeModal() { document.getElementById("proModal").classList.remove("open"); }
+    function activatePro() {
+      const key = document.getElementById("licenseInput").value.trim().toUpperCase();
+      if (key === "PRO-2026-DEMO" || key.startsWith("ICPRO-")) {
+        isPro = true;
+        localStorage.setItem("invoicecraft_pro", "true");
+        closeModal();
+        renderPreview();
+      } else {
+        document.getElementById("licenseMsg").textContent = "Invalid license key. Try PRO-2026-DEMO to test.";
+      }
+    }
+    function resetDemo() {
+      localStorage.removeItem("invoicecraft_pro");
+      location.reload();
+    }
+
+    renderItemsEditor();
+    renderPreview();
+  </script>
+</body>
+</html>

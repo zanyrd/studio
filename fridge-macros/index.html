@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>FridgeMacros — Snap Raw Ingredients, Cook Lean, Hit Your Deficit</title>
+  <style>
+    :root {
+      --bg: #0a0f18;
+      --phone: #111827;
+      --card: #1b2436;
+      --border: #2a3752;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text);
+      display: flex; justify-content: center; min-height: 100vh; padding: 16px 0;
+    }
+    .app {
+      width: 100%; max-width: 420px; background: var(--phone);
+      border: 1px solid var(--border); border-radius: 28px;
+      padding: 20px 18px 28px; box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    @media (max-width: 460px) {
+      body { padding: 0; }
+      .app { border: none; border-radius: 0; min-height: 100vh; }
+    }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .brand { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.4px; }
+    .brand span { color: var(--green); }
+    .pro-tag { background: rgba(16,185,129,0.16); color: #34d399; border: 1px solid rgba(16,185,129,0.35); font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #0d1422; padding: 5px; border-radius: 14px; margin-bottom: 18px; }
+    .tab {
+      border: none; background: transparent; color: var(--muted); padding: 9px 6px;
+      border-radius: 10px; font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: 0.15s;
+    }
+    .tab.active { background: var(--card); color: #fff; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.6px; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+    .metric-val { font-size: 1.35rem; font-weight: 800; }
+    .metric-lbl { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .bar-bg { height: 10px; background: #0d1422; border-radius: 999px; overflow: hidden; margin: 14px 0 10px; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: 0.3s; }
+    .status-box { padding: 12px; border-radius: 12px; font-size: 0.86rem; line-height: 1.5; }
+    .status-ok { background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.3); color: #a7f3d0; }
+    .status-warn { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #fecaca; }
+    .upload-box {
+      border: 2px dashed #334155; border-radius: 14px; padding: 18px; text-align: center;
+      cursor: pointer; transition: 0.2s; margin-bottom: 12px;
+    }
+    .upload-box:hover { border-color: var(--green); }
+    .upload-box img { max-width: 100%; max-height: 150px; border-radius: 10px; margin-top: 10px; display: none; }
+    .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+    .chip {
+      border: 1px solid var(--border); background: #0f172a; color: #cbd5e1;
+      padding: 6px 11px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; font-weight: 600;
+    }
+    .chip.selected { background: rgba(16,185,129,0.2); border-color: var(--green); color: #6ee7b7; }
+    .recipe-card {
+      background: #0f172a; border: 1px solid #26344d; border-radius: 14px; padding: 13px; margin-top: 10px;
+    }
+    .recipe-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .recipe-head strong { font-size: 0.94rem; }
+    .kcal-pill { background: rgba(56,189,248,0.15); color: var(--blue); font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .btn {
+      width: 100%; border: none; border-radius: 12px; padding: 12px;
+      font-weight: 700; font-size: 0.92rem; cursor: pointer; margin-top: 10px;
+    }
+    .btn-green { background: linear-gradient(135deg, #10b981, #059669); color: #fff; }
+    .btn-ghost { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+    label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0d1422; color: #fff; font-size: 0.9rem;
+    }
+    .meal-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.88rem; }
+    .meal-item:last-child { border-bottom: none; }
+    .workout-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .workout-pill { background: #0f172a; border: 1px solid #26344d; border-radius: 12px; padding: 10px; font-size: 0.82rem; }
+    .workout-pill strong { display: block; color: var(--amber); font-size: 1rem; margin-top: 2px; }
+    .footer-note { text-align: center; font-size: 0.74rem; color: var(--muted); margin-top: 14px; }
+    .footer-note a { color: var(--blue); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">Fridge<span>Macros</span></div>
+      <div class="pro-tag">AI Beta · Web/iOS</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('snap', this)">1. Snap & Cook</button>
+      <button class="tab" onclick="switchTab('today', this)">2. Deficit & Burn</button>
+      <button class="tab" onclick="switchTab('profile', this)">3. Body Stats</button>
+    </div>
+
+    <!-- TAB 1: SNAP RAW INGREDIENTS -->
+    <div id="tab-snap" class="panel active">
+      <div class="card">
+        <div class="card-title">Snap Raw Ingredients or Cooked Dish</div>
+        <div class="upload-box" onclick="document.getElementById('photoInput').click()">
+          <div style="font-size:1.5rem;margin-bottom:4px;">📸</div>
+          <div style="font-weight:700;font-size:0.9rem;">Tap to Snap / Upload Fridge Photo</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:3px;">Auto-detects raw ingredients & estimates cooking oil calories</div>
+          <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(event)" />
+          <img id="photoPreview" alt="Preview" />
+        </div>
+
+        <div class="card-title" style="margin-top:10px;">Select / Adjust Detected Raw Ingredients</div>
+        <div class="chips" id="ingredientChips"></div>
+
+        <div class="row2">
+          <div>
+            <label>Cooking Oil Used</label>
+            <select id="oilSelect" onchange="updateRecipe()">
+              <option value="0">Air-Fry / Steam (0 kcal oil)</option>
+              <option value="45" selected>Light Spray / 1 tsp (+45 kcal)</option>
+              <option value="120">Pan Stir-Fry / 1 tbsp (+120 kcal)</option>
+            </select>
+          </div>
+          <div>
+            <label>Portion Size</label>
+            <select id="portionSelect" onchange="updateRecipe()">
+              <option value="0.75">Light (0.75×)</option>
+              <option value="1" selected>Standard (1×)</option>
+              <option value="1.35">Large (1.35×)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="recipe-card" id="recipeOutput"></div>
+        <button class="btn btn-green" onclick="logCurrentMeal()">+ Log This Cooked Meal to Today</button>
+      </div>
+    </div>
+
+    <!-- TAB 2: TODAY'S DEFICIT & WORKOUT OFFSET -->
+    <div id="tab-today" class="panel">
+      <div class="card">
+        <div class="card-title">Today's Calorie Balance</div>
+        <div class="summary-grid">
+          <div><div class="metric-val" id="mEaten">0</div><div class="metric-lbl">Eaten (kcal)</div></div>
+          <div><div class="metric-val" style="color:var(--blue)" id="mTdee">2100</div><div class="metric-lbl">Daily Burn</div></div>
+          <div><div class="metric-val" id="mDiff">0</div><div class="metric-lbl">Deficit / Surplus</div></div>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="calBar"></div></div>
+        <div id="deficitFeedback" class="status-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recommended Exercise to Hit / Boost Deficit</div>
+        <div style="font-size:0.82rem;color:var(--muted);" id="workoutIntro"></div>
+        <div class="workout-grid" id="workoutGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Today's Logged Meals</div>
+        <div id="mealLogList"></div>
+        <button class="btn btn-ghost" onclick="clearMeals()">Reset Today's Log</button>
+      </div>
+    </div>
+
+    <!-- TAB 3: BODY STATS & TDEE -->
+    <div id="tab-profile" class="panel">
+      <div class="card">
+        <div class="card-title">Your Body Metrics (Mifflin-St Jeor)</div>
+        <div class="row2">
+          <div>
+            <label>Gender</label>
+            <select id="sex" onchange="saveProfile()">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div><label>Age</label><input type="number" id="age" value="28" oninput="saveProfile()" /></div>
+        </div>
+        <div class="row2">
+          <div><label>Height (cm)</label><input type="number" id="height" value="175" oninput="saveProfile()" /></div>
+          <div><label>Weight (kg)</label><input type="number" id="weight" value="75" oninput="saveProfile()" /></div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label>Daily Activity Level</label>
+          <select id="activity" onchange="saveProfile()">
+            <option value="1.2">Sedentary (Desk job, little exercise)</option>
+            <option value="1.375" selected>Lightly Active (1–3 workouts/wk)</option>
+            <option value="1.55">Moderately Active (3–5 workouts/wk)</option>
+            <option value="1.725">Very Active (6–7 workouts/wk)</option>
+          </select>
+        </div>
+        <div class="status-box status-ok" id="tdeeSummary"></div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      FridgeMacros MVP · <a href="./privacy.html" target="_blank">Privacy Policy</a>
+    </div>
+  </div>
+
+  <script>
+    const INGREDIENTS = [
+      { id: "chicken", name: "Chicken Breast (150g)", kcal: 248, protein: 46 },
+      { id: "eggs", name: "2 Whole Eggs", kcal: 144, protein: 12 },
+      { id: "broccoli", name: "Broccoli (150g)", kcal: 51, protein: 4 },
+      { id: "salmon", name: "Salmon Fillet (130g)", kcal: 268, protein: 26 },
+      { id: "tofu", name: "Firm Tofu (150g)", kcal: 114, protein: 12 },
+      { id: "rice", name: "Steamed Rice (150g)", kcal: 195, protein: 4 },
+      { id: "oats", name: "Rolled Oats (60g)", kcal: 228, protein: 8 },
+      { id: "avocado", name: "Half Avocado", kcal: 120, protein: 2 },
+      { id: "beef", name: "Lean Beef (150g)", kcal: 270, protein: 39 },
+      { id: "yogurt", name: "Greek Yogurt (170g)", kcal: 100, protein: 17 }
+    ];
+
+    let selectedIds = ["chicken", "broccoli", "rice"];
+    let meals = JSON.parse(localStorage.getItem("fm_meals") || "[]");
+    let profile = JSON.parse(localStorage.getItem("fm_profile") || '{"sex":"male","age":28,"height":175,"weight":75,"activity":1.375}');
+
+    function loadProfileInputs() {
+      document.getElementById("sex").value = profile.sex;
+      document.getElementById("age").value = profile.age;
+      document.getElementById("height").value = profile.height;
+      document.getElementById("weight").value = profile.weight;
+      document.getElementById("activity").value = profile.activity;
+    }
+
+    function calcTDEE() {
+      const bmr = profile.sex === "male"
+        ? 10 * profile.weight + 6.25 * profile.height - 5 * profile.age + 5
+        : 10 * profile.weight + 6.25 * profile.height - 5 * profile.age - 161;
+      return Math.round(bmr * Number(profile.activity));
+    }
+
+    function saveProfile() {
+      profile = {
+        sex: document.getElementById("sex").value,
+        age: Number(document.getElementById("age").value) || 28,
+        height: Number(document.getElementById("height").value) || 175,
+        weight: Number(document.getElementById("weight").value) || 75,
+        activity: Number(document.getElementById("activity").value) || 1.375
+      };
+      localStorage.setItem("fm_profile", JSON.stringify(profile));
+      updateDashboard();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab-" + name).classList.add("active");
+      updateDashboard();
+    }
+
+    function handlePhoto(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const img = document.getElementById("photoPreview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "inline-block";
+      // Demo auto-selection mimicking vision detection
+      selectedIds = ["chicken", "eggs", "broccoli"];
+      renderChips();
+      updateRecipe();
+    }
+
+    function renderChips() {
+      document.getElementById("ingredientChips").innerHTML = INGREDIENTS.map(ing => `
+        <button class="chip ${selectedIds.includes(ing.id) ? "selected" : ""}" onclick="toggleIng('${ing.id}')">${ing.name}</button>
+      `).join("");
+    }
+
+    function toggleIng(id) {
+      if (selectedIds.includes(id)) {
+        if (selectedIds.length > 1) selectedIds = selectedIds.filter(x => x !== id);
+      } else {
+        selectedIds.push(id);
+      }
+      renderChips();
+      updateRecipe();
+    }
+
+    function getCurrentMealCalc() {
+      const portion = Number(document.getElementById("portionSelect").value);
+      const oil = Number(document.getElementById("oilSelect").value);
+      const chosen = INGREDIENTS.filter(i => selectedIds.includes(i.id));
+      const rawKcal = Math.round(chosen.reduce((s, i) => s + i.kcal, 0) * portion);
+      const protein = Math.round(chosen.reduce((s, i) => s + i.protein, 0) * portion);
+      const totalKcal = rawKcal + oil;
+      const dishName = chosen.slice(0, 2).map(i => i.name.split(" (")[0]).join(" & ") + " Lean Bowl";
+      return { dishName, rawKcal, oil, totalKcal, protein, count: chosen.length };
+    }
+
+    function updateRecipe() {
+      const c = getCurrentMealCalc();
+      document.getElementById("recipeOutput").innerHTML = `
+        <div class="recipe-head">
+          <strong>${c.dishName}</strong>
+          <span class="kcal-pill">${c.totalKcal} kcal · ${c.protein}g protein</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);line-height:1.5;">
+          Raw ingredients: <strong>${c.rawKcal} kcal</strong> + Cooking oil: <strong>+${c.oil} kcal</strong>.<br/>
+          <strong>Lean Prep Tip:</strong> Season with garlic, black pepper & soy sauce; sear on medium-high heat for 8 mins to lock in protein with minimal hidden fat.
+        </div>
+      `;
+    }
+
+    function logCurrentMeal() {
+      const c = getCurrentMealCalc();
+      meals.unshift({
+        name: c.dishName,
+        kcal: c.totalKcal,
+        protein: c.protein,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+      localStorage.setItem("fm_meals", JSON.stringify(meals));
+      switchTab("today", document.querySelectorAll(".tab")[1]);
+    }
+
+    function clearMeals() {
+      meals = [];
+      localStorage.setItem("fm_meals", "[]");
+      updateDashboard();
+    }
+
+    function updateDashboard() {
+      const tdee = calcTDEE();
+      const target = Math.max(1200, tdee - 500);
+      const eaten = meals.reduce((s, m) => s + m.kcal, 0);
+      const balance = tdee - eaten; // positive = deficit, negative = surplus
+      const weeklyKg = ((balance * 7) / 7700).toFixed(2);
+
+      document.getElementById("tdeeSummary").innerHTML =
+        `Estimated Daily Burn (TDEE): <strong>${tdee} kcal/day</strong><br/>Recommended Fat-Loss Target (-500 kcal): <strong>${target} kcal/day</strong> (~0.45 kg/week).`;
+
+      document.getElementById("mEaten").textContent = eaten;
+      document.getElementById("mTdee").textContent = tdee;
+      document.getElementById("mDiff").textContent = (balance >= 0 ? "-" : "+") + Math.abs(balance);
+      document.getElementById("mDiff").style.color = balance >= 0 ? "var(--green)" : "var(--red)";
+
+      const pct = Math.min(100, Math.round((eaten / tdee) * 100));
+      const bar = document.getElementById("calBar");
+      bar.style.width = pct + "%";
+      bar.style.background = balance >= 0 ? "var(--green)" : "var(--red)";
+
+      const fb = document.getElementById("deficitFeedback");
+      let burnGoal = 0;
+      if (eaten === 0) {
+        fb.className = "status-box status-ok";
+        fb.innerHTML = `No meals logged yet today. Your daily fat-loss budget is <strong>${target} kcal</strong>.`;
+        burnGoal = 250;
+      } else if (balance >= 300) {
+        fb.className = "status-box status-ok";
+        fb.innerHTML = `Great job! You have a <strong>${balance} kcal deficit</strong> today — projected fat loss: <strong>~${weeklyKg} kg/week</strong>.`;
+        burnGoal = 200;
+      } else if (balance >= 0) {
+        fb.className = "status-box status-ok";
+        fb.innerHTML = `You are in a small <strong>${balance} kcal deficit</strong>. Add a short workout below to reach a strong 500 kcal daily deficit!`;
+        burnGoal = 500 - balance;
+      } else {
+        const over = Math.abs(balance);
+        fb.className = "status-box status-warn";
+        fb.innerHTML = `<strong>+${over} kcal surplus</strong> above daily burn (projected <strong>+${Math.abs(weeklyKg)} kg/week</strong> if repeated). Pick one exercise below to offset it!`;
+        burnGoal = over + 200;
+      }
+
+      document.getElementById("workoutIntro").textContent = `To burn ~${burnGoal} kcal based on your ${profile.weight} kg body weight:`;
+      const wtFactor = profile.weight / 70;
+      const walkMin = Math.max(10, Math.round(burnGoal / (4.8 * wtFactor)));
+      const jogMin = Math.max(8, Math.round(burnGoal / (9.5 * wtFactor)));
+      const ropeMin = Math.max(5, Math.round(burnGoal / (12.5 * wtFactor)));
+      const bikeMin = Math.max(10, Math.round(burnGoal / (7.5 * wtFactor)));
+
+      document.getElementById("workoutGrid").innerHTML = `
+        <div class="workout-pill">Brisk Walking<strong>${walkMin} min</strong></div>
+        <div class="workout-pill">Light Jogging<strong>${jogMin} min</strong></div>
+        <div class="workout-pill">Jump Rope / HIIT<strong>${ropeMin} min</strong></div>
+        <div class="workout-pill">Cycling<strong>${bikeMin} min</strong></div>
+      `;
+
+      const list = document.getElementById("mealLogList");
+      list.innerHTML = meals.length
+        ? meals.map(m => `<div class="meal-item"><div><strong>${m.name}</strong><div style="font-size:0.74rem;color:var(--muted)">${m.time} · ${m.protein}g protein</div></div><strong style="color:var(--blue)">${m.kcal} kcal</strong></div>`).join("")
+        : `<div style="color:var(--muted);font-size:0.84rem;text-align:center;padding:8px 0;">No meals logged yet. Snap your ingredients in Tab 1!</div>`;
+    }
+
+    loadProfileInputs();
+    renderChips();
+    updateRecipe();
+    updateDashboard();
+  </script>
+</body>
+</html>

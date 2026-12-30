@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaCraft Studio — Web Tools, Chrome Extensions & Mobile Apps</title>
+  <style>
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0b0f19; color: #f8fafc; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .wrap { max-width: 780px; width: 100%; }
+    h1 { font-size: 2.2rem; margin: 0 0 10px; }
+    h1 span { color: #38bdf8; }
+    p.sub { color: #94a3b8; margin: 0 0 28px; font-size: 1.05rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    a.card {
+      display: block; text-decoration: none; color: inherit;
+      background: #131a2a; border: 1px solid #1f2b44; border-radius: 16px;
+      padding: 22px; transition: 0.2s;
+    }
+    a.card:hover { border-color: #38bdf8; transform: translateY(-3px); }
+    .tag { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: #38bdf8; margin-bottom: 8px; }
+    .card h2 { font-size: 1.12rem; margin: 0 0 8px; }
+    .card p { font-size: 0.88rem; color: #94a3b8; margin: 0; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>NovaCraft<span>Studio</span></h1>
+    <p class="sub">Lightweight web utilities, Chrome extensions, mobile apps & rapid engineering services.</p>
+    <div class="grid">
+      <a class="card" href="./fiverr-agency/portfolio/index.html">
+        <div class="tag">Services & Portfolio</div>
+        <h2>Agency Portfolio</h2>
+        <p>Landing pages, Python/Excel automations, and custom Chrome extensions delivered in 24–48h.</p>
+      </a>
+      <a class="card" href="./invoice-craft/index.html">
+        <div class="tag">Web Utility · Free + Pro</div>
+        <h2>InvoiceCraft PDF</h2>
+        <p>Zero-login freelancer invoice generator with live tax/discount calc and print-ready PDF export.</p>
+      </a>
+      <a class="card" href="./fridge-macros/index.html">
+        <div class="tag">Mobile Health MVP</div>
+        <h2>FridgeMacros</h2>
+        <p>Snap raw fridge ingredients, get lean high-protein meal ideas, track TDEE deficit & workout offsets.</p>
+      </a>
+    </div>
+  </div>
+</body>
+</html>

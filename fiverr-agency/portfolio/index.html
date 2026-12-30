@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaCraft Studio — Fast Web Apps, Automation & Chrome Extensions</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --card: #131a2a;
+      --border: #1f2b44;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent2: #22d3ee;
+      --green: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #17203a 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+    nav {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 22px 0; border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent2); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(16,185,129,0.12); color: #34d399;
+      border: 1px solid rgba(16,185,129,0.3);
+      padding: 6px 14px; border-radius: 999px; font-size: 0.85rem; font-weight: 600;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .hero { padding: 80px 0 60px; text-align: center; }
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 800;
+      letter-spacing: -1.5px; line-height: 1.12; margin: 20px auto;
+      max-width: 820px;
+    }
+    .gradient-text {
+      background: linear-gradient(90deg, #818cf8, #22d3ee);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 1.15rem; max-width: 640px; margin: 0 auto 34px; }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .btn {
+      padding: 13px 26px; border-radius: 10px; font-weight: 600;
+      text-decoration: none; font-size: 0.98rem; transition: 0.2s;
+      display: inline-block;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), #4f46e5); color: #fff; box-shadow: 0 8px 25px rgba(99,102,241,0.35); }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-ghost { border: 1px solid var(--border); color: var(--text); background: rgba(255,255,255,0.03); }
+    .btn-ghost:hover { border-color: var(--accent2); }
+    .section { padding: 56px 0; }
+    .section-title { font-size: 1.75rem; font-weight: 700; margin-bottom: 10px; }
+    .section-sub { color: var(--muted); margin-bottom: 32px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 26px; transition: 0.2s;
+    }
+    .card:hover { border-color: rgba(99,102,241,0.6); transform: translateY(-3px); }
+    .tag {
+      display: inline-block; font-size: 0.76rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.5px; color: var(--accent2); background: rgba(34,211,238,0.1);
+      padding: 4px 10px; border-radius: 6px; margin-bottom: 14px;
+    }
+    .card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+    .card p { color: var(--muted); font-size: 0.94rem; margin-bottom: 16px; }
+    .price { font-size: 1.35rem; font-weight: 800; color: #fff; }
+    .price span { font-size: 0.85rem; font-weight: 500; color: var(--muted); }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+      border-radius: 16px; padding: 24px; text-align: center; margin-top: 20px;
+    }
+    .stat-num { font-size: 1.9rem; font-weight: 800; color: var(--accent2); }
+    .stat-label { color: var(--muted); font-size: 0.88rem; }
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 36px 0; text-align: center; color: var(--muted); font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <div class="logo">NovaCraft<span>Studio</span></div>
+      <div class="badge"><span class="dot"></span>Available for New Projects</div>
+    </nav>
+
+    <section class="hero">
+      <div class="badge">24–48h Rapid Delivery · Clean Production Code</div>
+      <h1>We Build <span class="gradient-text">High-Converting Web Apps</span>, Automations & Chrome Extensions</h1>
+      <p>Skip bloated agencies and slow freelancers. Get crisp landing pages, Python/Excel data automations, and custom browser tools shipped in days — not months.</p>
+      <div class="cta-row">
+        <a href="#services" class="btn btn-primary">Explore Services & Pricing</a>
+        <a href="#projects" class="btn btn-ghost">View Live Work</a>
+      </div>
+      <div class="stats">
+        <div><div class="stat-num">24–48h</div><div class="stat-label">Average First Prototype</div></div>
+        <div><div class="stat-num">100%</div><div class="stat-label">Clean Source Code Ownership</div></div>
+        <div><div class="stat-num">MV3</div><div class="stat-label">Modern Chrome Extension Standard</div></div>
+        <div><div class="stat-num">24/7</div><div class="stat-label">Async Global Communication</div></div>
+      </div>
+    </section>
+
+    <section id="services" class="section">
+      <h2 class="section-title">Services & Transparent Pricing</h2>
+      <p class="section-sub">Fixed-scope packages designed for founders, solo creators, and growing teams.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">Web & SaaS</div>
+          <h3>Landing Pages & Web Tools</h3>
+          <p>Modern, mobile-responsive landing pages and lightweight web utilities built with React, Next.js, or zero-bloat HTML/CSS. Deployed free on Vercel.</p>
+          <div class="price">From $50 <span>/ 24–48h delivery</span></div>
+        </div>
+        <div class="card">
+          <div class="tag">Automation</div>
+          <h3>Python, Excel & Sheets Pipelines</h3>
+          <p>Turn hours of manual CSV cleaning, PDF-to-Excel parsing, or API syncing into a one-click automated workflow with clear documentation.</p>
+          <div class="price">From $35 <span>/ custom script</span></div>
+        </div>
+        <div class="card">
+          <div class="tag">Browser Tools</div>
+          <h3>Custom Chrome Extensions</h3>
+          <p>Manifest V3 browser extensions for one-click data export, CRM productivity overlays, and AI-powered browser sidebars.</p>
+          <div class="price">From $80 <span>/ MV3 ready</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <h2 class="section-title">Featured Products & Demos</h2>
+      <p class="section-sub">Real tools engineered in-house by our studio.</p>
+      <div class="grid-3">
+        <div class="card">
+          <div class="tag">Micro-SaaS</div>
+          <h3>InvoiceCraft PDF Studio</h3>
+          <p>Zero-login freelancer invoice & proposal builder with live tax/discount calculation, local history, and print-perfect PDF export.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Chrome Extension</div>
+          <h3>TableSnap Exporter</h3>
+          <p>Instantly detects structured HTML tables on any website and exports clean CSV or Markdown in a single click.</p>
+        </div>
+        <div class="card">
+          <div class="tag">Mobile Health App</div>
+          <h3>FridgeMacros AI</h3>
+          <p>Snap raw fridge ingredients to generate high-protein low-calorie recipes, track daily TDEE calorie deficit, and calculate workout offsets.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>© 2026 NovaCraft Studio · Replace this line with your Fiverr profile URL or contact email before deploying to Vercel.</p>
+    </footer>
+  </div>
+</body>
+</html>
